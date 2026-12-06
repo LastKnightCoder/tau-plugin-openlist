@@ -1,5 +1,7 @@
 # OpenList
 
+[源码仓库](https://github.com/LastKnightCoder/tau-plugin-openlist) · [下载安装包](https://github.com/LastKnightCoder/tau-plugin-openlist/releases)
+
 连接你自托管的 OpenList 服务，在 Tau 中统一浏览其中挂载的阿里云盘、夸克网盘、WebDAV、S3 与 NAS 本地视频和音频，直接添加到笔记、项目树、媒体库、白板和 Notebook。
 
 ## 主要功能
@@ -21,3 +23,14 @@
 - 已添加的媒体绑定服务地址和账号目录。切换服务或账号后，播放旧媒体需连接回原服务与账号；缺少归属信息的旧配置需重新连接，旧媒体需重新添加。
 - 需要 Cookie、Referer 等请求头的存储，请先在 OpenList 后台为挂载启用网页代理，再选择「经 OpenList 服务中转」。该选项不会绕过服务端代理权限。
 - 外挂字幕支持 UTF-8、带 BOM 的 UTF-16 和 GBK 编码；未返回关联字幕的服务会分页检查完整目录。
+
+## 开发与发布
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+pnpm test
+pnpm build
+```
+
+发布前同步 `package.json` 与 `manifest.json` 的版本，并在 `CHANGELOG.md` 中补充对应版本的说明。推送 `v<版本>` 标签后，GitHub Actions 自动执行冻结安装、测试与构建，将 `dist/openlist-<版本>.zip` 上传到同名 GitHub Release。

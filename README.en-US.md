@@ -1,5 +1,7 @@
 # OpenList
 
+[Source repository](https://github.com/LastKnightCoder/tau-plugin-openlist) · [Download releases](https://github.com/LastKnightCoder/tau-plugin-openlist/releases)
+
 Connect your self-hosted OpenList server to browse videos and audio across all mounted cloud drives, WebDAV shares, and local NAS folders directly from Tau notes, projects, Media Library, whiteboards, and Notebooks.
 
 ## Highlights

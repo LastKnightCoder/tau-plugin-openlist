@@ -1,5 +1,7 @@
 # OpenList
 
+[原始碼倉庫](https://github.com/LastKnightCoder/tau-plugin-openlist) · [下載安裝包](https://github.com/LastKnightCoder/tau-plugin-openlist/releases)
+
 連接你自託管的 OpenList 服務，在 Tau 中統一瀏覽其中掛載的網盤、WebDAV 與 NAS 本地影片和音訊，直接加入到記事、專案樹、媒體庫、白板和 Notebook。
 
 ## 主要功能
