@@ -1,0 +1,26 @@
+{
+  "id": "openlist",
+  "name": "OpenList",
+  "description": "连接自托管的 OpenList 服务，统一浏览其中挂载的网盘与 NAS 视频、音频并添加到笔记、白板和 Notebook，支持同目录外挂字幕。",
+  "categories": ["video", "audio"],
+  "keywords": ["OpenList", "AList", "网盘", "NAS", "视频", "音频"],
+  "locales": ["zh-CN", "zh-TW", "en-US"],
+  "i18n": {
+    "zh-TW": {
+      "name": "OpenList",
+      "description": "連接自託管的 OpenList 服務，統一瀏覽其中掛載的網盤與 NAS 影片、音訊並加入到記事、白板和 Notebook，支援同目錄外掛字幕。",
+      "keywords": ["OpenList", "AList", "網盤", "NAS", "影片", "音訊"]
+    },
+    "en-US": {
+      "name": "OpenList",
+      "description": "Connect your self-hosted OpenList server to browse videos and audio across mounted cloud drives and NAS, with automatic sidecar subtitle loading.",
+      "keywords": ["OpenList", "AList", "cloud drive", "NAS", "video", "audio"]
+    }
+  },
+  "version": "0.1.0",
+  "targets": {
+    "desktop": {
+      "minAppVersion": "0.75.0"
+    }
+  }
+}

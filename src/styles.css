@@ -1,0 +1,339 @@
+/* OpenList 插件样式：统一 ol- 前缀，完全消费宿主 --tau-* 主题 token */
+.ol-stack { display: flex; flex-direction: column; gap: 14px; }
+.ol-stack-sm { display: flex; flex-direction: column; gap: 8px; }
+.ol-row { display: flex; align-items: center; gap: 8px; }
+.ol-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ol-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+.ol-card {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 15px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--tau-line-1);
+  background: color-mix(in srgb, var(--tau-bg-surface) 92%, var(--tau-bg-page));
+}
+
+.ol-server-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ol-server-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ol-server-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--tau-ok-soft);
+  color: var(--tau-ok);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ol-server-icon-warn { background: color-mix(in srgb, var(--tau-accent) 8%, transparent); color: var(--tau-accent); }
+.ol-server-icon-danger { background: color-mix(in srgb, var(--tau-danger) 7%, transparent); color: var(--tau-danger); }
+.ol-host { font-size: 13.5px; font-weight: 600; color: var(--tau-ink-1); }
+.ol-meta { font-size: 12px; color: var(--tau-ink-3); margin-top: 2px; }
+.ol-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.ol-field { display: flex; flex-direction: column; gap: 5px; }
+.ol-field-label { font-size: 12px; font-weight: 500; color: var(--tau-ink-2); }
+.ol-field-hint { font-size: 11.5px; color: var(--tau-ink-3); }
+.ol-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.ol-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--tau-line-1);
+  background: var(--tau-bg-surface);
+  color: var(--tau-ink-2);
+  white-space: nowrap;
+}
+.ol-badge-ok { background: var(--tau-ok-soft); border-color: color-mix(in srgb, var(--tau-ok) 24%, transparent); color: var(--tau-ok); }
+.ol-badge-warn { background: color-mix(in srgb, var(--tau-accent) 7%, transparent); border-color: color-mix(in srgb, var(--tau-accent) 24%, transparent); color: var(--tau-accent-text); }
+.ol-badge-danger { background: color-mix(in srgb, var(--tau-danger) 6%, transparent); border-color: color-mix(in srgb, var(--tau-danger) 24%, transparent); color: var(--tau-danger); }
+.ol-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex-shrink: 0; }
+
+.ol-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  border: 1px solid var(--tau-line-1);
+  background: var(--tau-bg-surface);
+  color: var(--tau-ink-1);
+}
+.ol-notice-warn { background: color-mix(in srgb, var(--tau-accent) 6%, var(--tau-bg-surface)); border-color: color-mix(in srgb, var(--tau-accent) 24%, transparent); color: var(--tau-accent-text); }
+.ol-notice-danger { background: color-mix(in srgb, var(--tau-danger) 5%, var(--tau-bg-surface)); border-color: color-mix(in srgb, var(--tau-danger) 24%, transparent); color: var(--tau-danger); }
+.ol-notice-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; flex: 1; }
+.ol-notice-icon { margin-top: 2px; flex-shrink: 0; display: inline-flex; }
+
+.ol-setting-group { border-top: 1px solid var(--tau-line-2); padding-top: 4px; }
+.ol-select-md { width: 196px; }
+.ol-select-sm { width: 134px; }
+.ol-select-stream { width: 162px; }
+
+/* ===== Picker 布局（左侧图标贴齐 + 右侧尾槽操作 + 8px 行距） ===== */
+.ol-picker { display: flex; flex-direction: column; position: relative; margin: -6px -4px; }
+.ol-picker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tau-line-2);
+  position: relative;
+}
+
+.ol-server-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--tau-line-1);
+  background: var(--tau-bg-surface);
+  color: var(--tau-ink-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ol-server-pill:hover:not(:disabled) { background: var(--tau-bg-hover); color: var(--tau-ink-1); }
+.ol-server-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.ol-server-pop {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  z-index: 40;
+  width: 248px;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--tau-line-1);
+  background: var(--tau-bg-surface);
+  box-shadow: var(--tau-shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ol-tools { display: flex; align-items: center; gap: 8px; padding: 10px 0 8px; }
+.ol-tools-search { flex: 1; min-width: 0; }
+
+.ol-crumb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 2px 8px;
+  border-bottom: 1px solid var(--tau-line-2);
+  min-height: 34px;
+}
+.ol-crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; overflow-x: auto; white-space: nowrap; }
+.ol-crumb-btn {
+  border: none;
+  background: transparent;
+  color: var(--tau-ink-2);
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ol-crumb-btn:hover { background: var(--tau-bg-hover); color: var(--tau-ink-1); }
+.ol-crumb-current { color: var(--tau-ink-1); font-weight: 600; cursor: default; }
+.ol-crumb-current:hover { background: transparent; }
+.ol-crumb-sep { color: var(--tau-ink-3); font-size: 11px; }
+
+.ol-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--tau-ink-3);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ol-icon-btn:hover:not(:disabled) { background: var(--tau-bg-hover); color: var(--tau-ink-1); }
+.ol-icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.ol-banner-wrap { padding-top: 10px; }
+
+.ol-list {
+  height: 344px;
+  overflow-y: auto;
+  padding: 12px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ol-file-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid transparent;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+.ol-file-row:hover:not(.ol-disabled) { background: var(--tau-bg-hover); }
+.ol-file-row.ol-selected {
+  background: color-mix(in srgb, var(--tau-accent) 5%, transparent);
+  border-color: color-mix(in srgb, var(--tau-accent) 22%, transparent);
+}
+.ol-file-row.ol-flagged {
+  background: color-mix(in srgb, var(--tau-danger) 4.5%, transparent);
+  border-color: color-mix(in srgb, var(--tau-danger) 22%, transparent);
+}
+.ol-file-row.ol-disabled { opacity: 0.52; cursor: not-allowed; }
+
+.ol-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tau-ink-1) 5%, transparent);
+  color: var(--tau-ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ol-thumb-mount { background: var(--tau-ok-soft); color: var(--tau-ok); }
+.ol-thumb-folder { background: color-mix(in srgb, var(--tau-accent) 7%, transparent); color: var(--tau-accent); }
+.ol-thumb-audio { background: var(--tau-ok-soft); color: var(--tau-ok); }
+.ol-thumb-lock { background: color-mix(in srgb, var(--tau-accent) 8%, transparent); color: var(--tau-accent); }
+.ol-thumb-danger { background: color-mix(in srgb, var(--tau-danger) 7%, transparent); color: var(--tau-danger); }
+
+.ol-file-main { min-width: 0; flex: 1; }
+.ol-file-name { font-size: 13px; font-weight: 500; color: var(--tau-ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ol-file-meta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--tau-ink-3); margin-top: 2px; flex-wrap: wrap; }
+.ol-file-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; color: var(--tau-ink-3); font-size: 11.5px; }
+.ol-end-slot { width: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.ol-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--tau-line-1);
+  background: var(--tau-bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tau-ink-inverse);
+}
+.ol-check-radio { border-radius: 999px; }
+.ol-check-on { background: var(--tau-accent); border-color: var(--tau-accent); }
+
+.ol-load-more {
+  margin-top: 2px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--tau-line-1);
+  background: color-mix(in srgb, var(--tau-bg-surface) 92%, var(--tau-bg-page));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tau-ink-2);
+}
+.ol-load-more-err { border-color: color-mix(in srgb, var(--tau-danger) 28%, transparent); background: color-mix(in srgb, var(--tau-danger) 5%, var(--tau-bg-surface)); color: var(--tau-danger); }
+
+.ol-link-head { padding: 10px 0 8px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--tau-line-2); }
+.ol-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--tau-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--tau-accent) 5%, transparent);
+}
+
+.ol-lock-card {
+  width: 100%;
+  max-width: 390px;
+  padding: 18px 20px;
+  border-radius: 11px;
+  border: 1px solid var(--tau-line-1);
+  background: color-mix(in srgb, var(--tau-bg-surface) 92%, var(--tau-bg-page));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.ol-center {
+  height: 100%;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 24px;
+  gap: 8px;
+}
+.ol-state-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tau-ink-1) 5%, transparent);
+  color: var(--tau-ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ol-state-icon-warn { background: color-mix(in srgb, var(--tau-accent) 8%, transparent); color: var(--tau-accent); }
+.ol-state-icon-danger { background: color-mix(in srgb, var(--tau-danger) 7%, transparent); color: var(--tau-danger); }
+.ol-state-title { font-size: 13.5px; font-weight: 600; color: var(--tau-ink-1); }
+.ol-state-desc { max-width: 390px; margin: 0; font-size: 12px; color: var(--tau-ink-2); line-height: 1.5; }
+.ol-state-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+
+.ol-skel-row { display: flex; align-items: center; gap: 11px; padding: 10px 12px; }
+.ol-skel {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--tau-bg-hover) 25%, var(--tau-line-2) 50%, var(--tau-bg-hover) 75%);
+  background-size: 200% 100%;
+  animation: ol-shimmer 1.3s ease infinite;
+}
+@keyframes ol-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.ol-locked-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: color-mix(in srgb, var(--tau-accent) 7%, var(--tau-bg-surface));
+  border: 1px solid color-mix(in srgb, var(--tau-accent) 24%, transparent);
+  font-size: 12px;
+  color: var(--tau-accent-text);
+}
+
+.ol-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tau-line-2);
+}
+.ol-summary { font-size: 12px; color: var(--tau-ink-2); }
+.ol-summary strong { color: var(--tau-ink-1); font-weight: 600; }
