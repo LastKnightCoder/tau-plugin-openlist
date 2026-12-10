@@ -1,3 +1,4 @@
+import { observePluginStorage } from "@tau/plugins/storage-observer";
 import { useEffect, useSyncExternalStore } from "react";
 import type { JsonValue, PluginContext } from "@tau/plugins";
 import { fetchServerProfile, loginWithPassword } from "./api";
@@ -30,7 +31,11 @@ export interface OpenListStoreSnapshot {
   prefs: OpenListPreferences;
 }
 
-interface SecretBundle {
+interface SecretBundle extends Record<string, unknown> {
+  committed?: boolean;
+  authMode?: OpenListAuthMode;
+  profile?: OpenListProfile | null;
+  authExpired?: boolean;
   connectionId: string;
   connectionKey: string;
   serverUrl: string;
@@ -82,11 +87,20 @@ function parseSecretBundle(raw: string | undefined): SecretBundle | null {
       if (typeof v === "string" && v) folderPasswords[normalizeDirPath(k)] = v;
     }
     return {
+      ...parsed,
       connectionId: parsed.connectionId,
       connectionKey: parsed.connectionKey,
       serverUrl: normalizeServerUrl(parsed.serverUrl),
       token,
       folderPasswords,
+      ...(typeof parsed.committed === "boolean" ? { committed: parsed.committed } : {}),
+      ...(typeof parsed.authMode === "string"
+        ? {
+            authMode: readAuthMode(parsed.authMode),
+            profile: parsePersistedState(parsed as JsonValue).profile,
+            authExpired: Boolean(parsed.authExpired),
+          }
+        : {}),
     };
   } catch {
     return null;
@@ -172,6 +186,7 @@ export class OpenListStore {
     profile: null,
     prefs: { ...DEFAULT_PREFERENCES },
   };
+  private secretExtras: Record<string, unknown> = {};
   private folderPasswords: Record<string, string> = {};
   private readonly listeners = new Set<() => void>();
   private hydratePromise: Promise<OpenListStoreSnapshot> | null = null;
@@ -199,16 +214,28 @@ export class OpenListStore {
     if (!this.hydratePromise) {
       this.hydratePromise = (async () => {
         const [rawSecret, rawState] = await Promise.all([
-          this.context.secrets.get(SECRET_BUNDLE_KEY).catch(() => undefined),
-          this.context.storage.get(STORAGE_STATE_KEY).catch(() => undefined),
+          this.context.secrets.get(SECRET_BUNDLE_KEY),
+          this.context.storage.get(STORAGE_STATE_KEY),
         ]);
         const secret = parseSecretBundle(rawSecret);
-        const persisted = parsePersistedState(rawState);
+        this.secretExtras = secret ?? {};
+        const shared = parsePersistedState(rawState);
+        const persisted = secret?.authMode
+          ? {
+              ...shared,
+              connectionId: secret.connectionId,
+              serverUrl: secret.serverUrl,
+              authMode: secret.authMode,
+              profile: secret.profile ?? null,
+              authExpired: secret.authExpired,
+            }
+          : shared;
         const connectionKey = persisted.profile
           ? connectionKeyOf(persisted.serverUrl, persisted.profile)
           : "";
         const bound = Boolean(
           secret &&
+          secret.committed !== false &&
           persisted.connectionId &&
           secret.connectionId === persisted.connectionId &&
           secret.serverUrl === persisted.serverUrl &&
@@ -233,7 +260,10 @@ export class OpenListStore {
           profile: persisted.profile,
           prefs: persisted.prefs,
         };
+        if (bound && secret && !secret.authMode)
+          await this.persistSecrets(next, this.folderPasswords);
         this.emit(next);
+        this.observePreferences();
         return next;
       })().finally(() => {
         this.hydratePromise = null;
@@ -242,25 +272,60 @@ export class OpenListStore {
     return this.hydratePromise;
   }
 
+  private observePreferences() {
+    this.context.register(
+      observePluginStorage(this.context, [STORAGE_STATE_KEY], () =>
+        this.mutate(async () => {
+          this.context.signal.throwIfAborted();
+          const shared = parsePersistedState(await this.context.storage.get(STORAGE_STATE_KEY));
+          this.context.signal.throwIfAborted();
+          // 远端偏好不能替换本机令牌、连接身份或认证状态。
+          this.emit({ ...this.snapshot, prefs: shared.prefs });
+        })
+      )
+    );
+  }
+
   private async persistSecrets(
     snapshot: OpenListStoreSnapshot,
-    folderPasswords: Record<string, string>
+    folderPasswords: Record<string, string>,
+    committed = true
   ) {
     const { connectionId, connectionKey, serverUrl, token } = snapshot;
-    const bundle: SecretBundle = { connectionId, connectionKey, serverUrl, token, folderPasswords };
+    const bundle: SecretBundle = {
+      ...this.secretExtras,
+      connectionId,
+      connectionKey,
+      serverUrl,
+      token,
+      folderPasswords,
+      committed,
+      authMode: snapshot.authMode,
+      profile: snapshot.profile,
+      authExpired: snapshot.connStatus === "auth-expired",
+    };
     await this.context.secrets.set(SECRET_BUNDLE_KEY, JSON.stringify(bundle));
+    this.secretExtras = bundle;
   }
 
   private async persistState(snapshot: OpenListStoreSnapshot) {
+    const raw = await this.context.storage.get(STORAGE_STATE_KEY);
+    const previous = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const { authExpired: _legacyExpiry, ...retained } = previous;
     const payload: JsonValue = {
+      ...retained,
       connectionId: snapshot.connectionId,
       serverUrl: snapshot.serverUrl,
       authMode: snapshot.authMode,
       profile: snapshot.profile
         ? { ...snapshot.profile, mounts: [...snapshot.profile.mounts] }
         : null,
-      prefs: { ...snapshot.prefs },
-      authExpired: snapshot.connStatus === "auth-expired",
+      prefs: {
+        ...(previous.prefs && typeof previous.prefs === "object" && !Array.isArray(previous.prefs)
+          ? previous.prefs
+          : {}),
+        ...snapshot.prefs,
+      },
     };
     await this.context.storage.set(STORAGE_STATE_KEY, payload);
   }
@@ -317,9 +382,11 @@ export class OpenListStore {
           : { ...previous.prefs, rootPath: "/", lastPath: "/" },
       };
       try {
-        await this.persistSecrets(next, folderPasswords);
+        await this.persistSecrets(next, folderPasswords, false);
         this.assertOperation(generation, signal);
         await this.persistState(next);
+        this.assertOperation(generation, signal);
+        await this.persistSecrets(next, folderPasswords);
         this.assertOperation(generation, signal);
       } catch (error) {
         try {
@@ -448,7 +515,9 @@ export class OpenListStore {
       if (!connectionId || connectionId !== this.snapshot.connectionId) return;
       const next = { ...this.snapshot, connStatus: "auth-expired" as const };
       this.emit(next);
-      await this.persistState(next).catch(() => console.warn("OpenList 认证失效状态保存失败"));
+      await this.persistSecrets(next, this.folderPasswords).catch(() =>
+        console.warn("OpenList 认证失效状态保存失败")
+      );
     });
   }
 

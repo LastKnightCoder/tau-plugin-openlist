@@ -606,3 +606,54 @@ describe("第三方协议与字幕的实际边界", () => {
     );
   });
 });
+
+it("远端偏好与认证状态到达不替换本机会话，重开继续使用本机连接", async () => {
+  vi.useFakeTimers();
+  try {
+    const { ctx, storage, secrets } = createFakeContext(serverFetch);
+    const store = new OpenListStore(ctx);
+    await store.connect({
+      serverUrl: "https://local.test",
+      authMode: "token",
+      token: "local-token",
+    });
+    storage.set("openlist.state", {
+      serverUrl: "https://remote.test",
+      authMode: "token",
+      authExpired: true,
+      prefs: { autoSubtitle: false },
+    });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.getSnapshot()).toMatchObject({
+      serverUrl: "https://local.test",
+      token: "local-token",
+      connStatus: "connected",
+      prefs: { autoSubtitle: false },
+    });
+    expect(await new OpenListStore(ctx).ensureHydrated()).toMatchObject({
+      serverUrl: "https://local.test",
+      token: "local-token",
+      connStatus: "connected",
+    });
+    const retained = new OpenListStore(ctx);
+    secrets.set(
+      "openlist.secrets",
+      JSON.stringify({ ...JSON.parse(secrets.get("openlist.secrets")!), future: { keep: 7 } })
+    );
+    await retained.ensureHydrated();
+    await retained.markAuthExpired();
+    expect(JSON.parse(secrets.get("openlist.secrets")!).future).toEqual({ keep: 7 });
+    storage.set("openlist.state", { future: { keep: true }, prefs: { future: "retained" } });
+    await retained.updatePrefs({ autoSubtitle: true });
+    expect(storage.get("openlist.state")).toMatchObject({
+      future: { keep: true },
+      prefs: { future: "retained" },
+    });
+    const original = secrets.get("openlist.secrets");
+    vi.spyOn(ctx.secrets, "get").mockRejectedValueOnce(new Error("locked"));
+    await expect(new OpenListStore(ctx).ensureHydrated()).rejects.toThrow("locked");
+    expect(secrets.get("openlist.secrets")).toBe(original);
+  } finally {
+    vi.useRealTimers();
+  }
+});

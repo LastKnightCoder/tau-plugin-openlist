@@ -1,5 +1,11 @@
+import { afterEach } from "vitest";
 import type { JsonValue, PluginContext } from "@tau/plugins";
 import type { Fetch } from "../types";
+
+const lifetimes: AbortController[] = [];
+afterEach(() => {
+  for (const lifetime of lifetimes.splice(0)) lifetime.abort();
+});
 
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -11,9 +17,12 @@ export function jsonResponse(body: unknown, status = 200): Response {
 export function createFakeContext(fetcher: Fetch) {
   const secrets = new Map<string, string>();
   const storage = new Map<string, JsonValue>();
+  const controller = new AbortController();
+  lifetimes.push(controller);
   const ctx = {
     pluginId: "openlist",
-    signal: new AbortController().signal,
+    signal: controller.signal,
+    register: <T>(value: T) => value,
     fetch: fetcher,
     secrets: {
       get: async (key: string) => secrets.get(key),
