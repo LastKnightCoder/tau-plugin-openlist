@@ -337,3 +337,26 @@
 }
 .ol-summary { font-size: 12px; color: var(--tau-ink-2); }
 .ol-summary strong { color: var(--tau-ink-1); font-weight: 600; }
+
+/* 移动端窄屏自适应：连接表单单列、顶底栏换行、列表按视口缩放 */
+@media (max-width: 520px) {
+  .ol-picker { margin: 0; }
+  .ol-picker-top { flex-wrap: wrap; gap: 8px; }
+  .ol-server-pop { width: min(248px, calc(100vw - 32px)); }
+  .ol-grid-2 { grid-template-columns: 1fr; }
+  .ol-tools { flex-wrap: wrap; }
+  .ol-tools-search { flex: 1 1 180px; }
+  .ol-list { height: clamp(220px, 44dvh, 344px); }
+  .ol-locked-bar { flex-wrap: wrap; gap: 6px; }
+  .ol-footer { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ol-footer > .ol-row { flex-wrap: wrap; justify-content: flex-end; }
+  .ol-footer > .ol-row:first-child { justify-content: space-between; }
+  .ol-select-md,
+  .ol-select-sm,
+  .ol-select-stream {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 120px;
+  }
+}
