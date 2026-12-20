@@ -326,6 +326,7 @@ describe("连接凭据与异步提交边界", () => {
     const refA = createOpenListMediaRef(store.getSnapshot(), "/movie.mp4", "movie.mp4");
     const oldId = store.getSnapshot().connectionId;
     const video = createOpenListVideoInstance(store, ctx.fetch);
+    const keyA = video.cacheKey(refA);
     slow = true;
     const oldConnect = store.connect({
       serverUrl: "https://a.test",
@@ -343,7 +344,8 @@ describe("连接凭据与异步提交边界", () => {
     expect(store.getSnapshot().connStatus).toBe("connected");
     expect(store.getFolderPassword("/private/movie.mp4")).toBe("");
     const refB = createOpenListMediaRef(store.getSnapshot(), "/movie.mp4", "movie.mp4");
-    expect(video.cacheKey(refA)).not.toBe(video.cacheKey(refB));
+    expect(keyA).not.toBe(video.cacheKey(refB));
+    expect(() => video.cacheKey(refA)).toThrow(/其他 OpenList 服务或账号/);
     await expect(video.getPlayback(refA, ctx.signal)).rejects.toThrow(/其他 OpenList 服务或账号/);
     await expect(
       createOpenListAudioInstance(store, ctx.fetch).getPlayback(refA, ctx.signal)
@@ -372,9 +374,11 @@ describe("连接凭据与异步提交边界", () => {
       video.cacheKey(createOpenListMediaRef(store.getSnapshot(), "/movie.mp4", "movie.mp4"))
     ).toBe(key);
     expect(store.getFolderPassword("/private/movie.mp4")).toBe("password");
+    expect(video.cacheKey(ref)).toBe(key);
     basePath = "/users/alice";
     await store.verifyConnection();
     expect(store.getFolderPassword("/private/movie.mp4")).toBe("");
+    expect(() => video.cacheKey(ref)).toThrow(/其他 OpenList 服务或账号/);
     await expect(video.getPlayback(ref, ctx.signal)).rejects.toThrow(/其他 OpenList 服务或账号/);
   });
 

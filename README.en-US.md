@@ -13,7 +13,7 @@ Connect your self-hosted OpenList server to browse videos and audio across all m
 
 ## Connection and playback
 
-- Requires Tau desktop 0.77.0 or mobile 0.12.18 or later. Connect in Settings › Plugins › OpenList, or directly in a media picker.
+- Requires Tau desktop 0.78.0 or mobile 0.13.0 or later. Connect in Settings › Plugins › OpenList, or directly in a media picker.
 - Password authentication uses hash login, including servers that only expose that endpoint. API tokens and folder passwords stay in encrypted local storage.
 - Saved media belongs to its server and account directory. Reconnect to the original server and account to play it after switching connections. Reconnect older configurations without ownership information and add older unbound media again.
 - For storage that requires Cookie or Referer headers, enable web proxy for the mount in OpenList before choosing server proxy playback. This option respects server proxy permissions.

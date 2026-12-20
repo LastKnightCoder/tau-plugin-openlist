@@ -116,7 +116,9 @@ export function createOpenListVideoInstance(store: OpenListStore, fetcher: Fetch
 
     cacheKey(ref) {
       const { path, streamMode, connectionKey } = readRef(ref, "视频");
-      const mode = streamMode ?? store.getSnapshot().prefs.streamMode;
+      const snapshot = store.getSnapshot();
+      assertRefConnection(store, snapshot, connectionKey);
+      const mode = streamMode ?? snapshot.prefs.streamMode;
       return JSON.stringify(["openlist", connectionKey, path, mode]);
     },
 
@@ -153,6 +155,7 @@ export function createOpenListVideoInstance(store: OpenListStore, fetcher: Fetch
         }
         return {
           kind: "stream",
+          canDownload: true,
           stream: { url: target.url },
           ...(target.mimeType ? { mimeType: target.mimeType } : {}),
           expiresAt: target.expiresAt,
